@@ -1,173 +1,536 @@
 <?php
-session_start();
-require_once __DIR__ . '/fungsi.php';
+
+require_once("fungsi.php");
+require_once("koneksi.php"); # P11
+
+// P11: Mengambil data kontak dari basis data menggunakan operasi READ.
+$sql = "SELECT * FROM tbl_kontak_nim";
+$hasil = mysqli_query($koneksi, $sql);
+
+// P11: Memeriksa keberhasilan kueri SELECT.
+if (!$hasil) {
+    die("Kueri SELECT gagal dijalankan.");
+}
+
+// P11: Mengambil hasil kueri sebagai larik asosiatif.
+$dataKontak = [];
+
+while ($baris = mysqli_fetch_assoc($hasil)) {
+    $dataKontak[] = $baris;
+}
+
+// P11: Pengujian sementara hasil pengambilan data.
+/*
+echo "<pre>";
+var_dump($dataKontak);
+echo "</pre>";
+*/
+
+// P9: Memproses data formulir dan menyimpannya ke dalam session.
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nama = trim((string) ($_POST["nama"] ?? ""));
+    $email = trim((string) ($_POST["email"] ?? ""));
+    $semesterForm = trim((string) ($_POST["semester"] ?? ""));
+    $tanggal = trim((string) ($_POST["tanggal"] ?? ""));
+    $jenisPesan = trim((string) ($_POST["jenis_pesan"] ?? ""));
+    $minat = $_POST["minat"] ?? [];
+    $prodi = trim((string) ($_POST["prodi"] ?? ""));
+    $pesan = trim((string) ($_POST["pesan"] ?? ""));
+
+    // Checkbox dapat mengirimkan lebih dari satu nilai.
+    if (!is_array($minat)) {
+        $minat = [];
+    }
+
+    // Menyimpan semua data formulir ke dalam satu larik asosiatif di session.
+    $_SESSION["form_data"] = [
+        "nama" => $nama,
+        "email" => $email,
+        "semester" => $semesterForm,
+        "tanggal" => $tanggal,
+        "jenis_pesan" => $jenisPesan,
+        "minat" => $minat,
+        "prodi" => $prodi,
+        "pesan" => $pesan,
+    ];
+
+    // PRG: mengarahkan kembali ke halaman sebelum menghasilkan keluaran HTML.
+    header("Location: index.php#contact");
+    exit;
+}
+
+// P6: PHP dasar dan pemrograman sisi peladen.
+
+// Bagian 1: Variabel dan konstanta
+$nim = "0344300002";
+$namaMahasiswa = "Cantika Putih";
+$programStudi = "SI";
+$tahunAkademik = "2026/2027";
+$semester = 4;
+$ipk = 3.75;
+$statusAktif = true;
+$catatanTambahan = null;
+
+const NAMA_MATA_KULIAH = "Pemrograman Web Dasar";
+const PROFIL_GITHUB = "satpamal";
+
+// Bagian 2: Operator
+$batasSemester = 8;
+$sisaSemester = $batasSemester - $semester;
+$semesterValid = $semester >= 1 && $semester <= $batasSemester;
+
+$statusSemester = ($semesterValid && $statusAktif)
+    ? "Sesuai rentang"
+    : "Perlu diperiksa";
+
+// Bagian 3: Percabangan if-elseif-else
+if ($semester < 3) {
+    $keteranganSemester = "Semester awal";
+} elseif ($semester <= 6) {
+    $keteranganSemester = "Semester menengah";
+} else {
+    $keteranganSemester = "Semester akhir";
+}
+
+$namaProdi = ($programStudi == "SI")
+    ? "Sistem Informasi"
+    : (($programStudi == "TI")
+        ? "Teknik Informatika"
+        : "Lainnya");
+
+// Bagian 4: Percabangan switch-case-default
+switch ($programStudi) {
+    case "SI":
+        $fokusProgramStudi = "Sistem informasi dan proses bisnis";
+        break;
+
+    case "TI":
+        $fokusProgramStudi = "Komputasi dan pengembangan perangkat lunak";
+        break;
+
+    default:
+        $fokusProgramStudi = "Belum ditentukan";
+}
+
+// P9: Larik terindeks untuk menyimpan teknologi web yang dipelajari.
+$teknologiWeb = ["HTML", "CSS", "JavaScript", "PHP", "MySQL"];
+
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="id">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Judul Halaman</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Profil Mahasiswa</title>
+
+    <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <header>
-    <h1>Ini Header</h1>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
-      &#9776;
-    </button>
-    <nav>
-      <ul>
-        <li><a href="#home">Beranda</a></li>
-        <li><a href="#about">Tentang</a></li>
-        <li><a href="#contact">Kontak</a></li>
-      </ul>
-    </nav>
-  </header>
 
-  <main>
-    <section id="home">
-      <h2>Selamat Datang</h2>
-      <?php
-      echo "halo dunia!<br>";
-      echo "nama saya hadi";
-      ?>
-      <p>Ini contoh paragraf HTML.</p>
-    </section>
+    <header>
+        <div class="header-top">
+            <h1>Profil Mahasiswa</h1>
 
-    <section id="biodata">
-      <h2>Biodata Sederhana Mahasiswa</h2>
-      <form action="proses.php" method="POST">
-
-        <label for="txtNim"><span>NIM:</span>
-          <input type="text" id="txtNim" name="txtNim" placeholder="Masukkan NIM" required>
-        </label>
-
-        <label for="txtNmLengkap"><span>Nama Lengkap:</span>
-          <input type="text" id="txtNmLengkap" name="txtNmLengkap" placeholder="Masukkan Nama Lengkap" required>
-        </label>
-
-        <label for="txtT4Lhr"><span>Tempat Lahir:</span>
-          <input type="text" id="txtT4Lhr" name="txtT4Lhr" placeholder="Masukkan Tempat Lahir" required>
-        </label>
-
-        <label for="txtTglLhr"><span>Tanggal Lahir:</span>
-          <input type="text" id="txtTglLhr" name="txtTglLhr" placeholder="Masukkan Tanggal Lahir" required>
-        </label>
-
-        <label for="txtHobi"><span>Hobi:</span>
-          <input type="text" id="txtHobi" name="txtHobi" placeholder="Masukkan Hobi" required>
-        </label>
-
-        <label for="txtPasangan"><span>Pasangan:</span>
-          <input type="text" id="txtPasangan" name="txtPasangan" placeholder="Masukkan Pasangan" required>
-        </label>
-
-        <label for="txtKerja"><span>Pekerjaan:</span>
-          <input type="text" id="txtKerja" name="txtKerja" placeholder="Masukkan Pekerjaan" required>
-        </label>
-
-        <label for="txtNmOrtu"><span>Nama Orang Tua:</span>
-          <input type="text" id="txtNmOrtu" name="txtNmOrtu" placeholder="Masukkan Nama Orang Tua" required>
-        </label>
-
-        <label for="txtNmKakak"><span>Nama Kakak:</span>
-          <input type="text" id="txtNmKakak" name="txtNmKakak" placeholder="Masukkan Nama Kakak" required>
-        </label>
-
-        <label for="txtNmAdik"><span>Nama Adik:</span>
-          <input type="text" id="txtNmAdik" name="txtNmAdik" placeholder="Masukkan Nama Adik" required>
-        </label>
-
-        <button type="submit">Kirim</button>
-        <button type="reset">Batal</button>
-      </form>
-    </section>
-
-    <?php
-    $biodata = $_SESSION["biodata"] ?? [];
-
-    $fieldConfig = [
-      "nim" => ["label" => "NIM:", "suffix" => ""],
-      "nama" => ["label" => "Nama Lengkap:", "suffix" => " &#128526;"],
-      "tempat" => ["label" => "Tempat Lahir:", "suffix" => ""],
-      "tanggal" => ["label" => "Tanggal Lahir:", "suffix" => ""],
-      "hobi" => ["label" => "Hobi:", "suffix" => " &#127926;"],
-      "pasangan" => ["label" => "Pasangan:", "suffix" => " &hearts;"],
-      "pekerjaan" => ["label" => "Pekerjaan:", "suffix" => " &copy; 2025"],
-      "ortu" => ["label" => "Nama Orang Tua:", "suffix" => ""],
-      "kakak" => ["label" => "Nama Kakak:", "suffix" => ""],
-      "adik" => ["label" => "Nama Adik:", "suffix" => ""],
-    ];
-    ?>
-
-    <section id="about">
-      <h2>Tentang Saya</h2>
-      <?= tampilkanBiodata($fieldConfig, $biodata) ?>
-    </section>
-
-    <?php
-    $flash_sukses = $_SESSION['flash_sukses'] ?? ''; #jika query sukses
-    $flash_error  = $_SESSION['flash_error'] ?? ''; #jika ada error
-    $old          = $_SESSION['old'] ?? []; #untuk nilai lama form
-
-    unset($_SESSION['flash_sukses'], $_SESSION['flash_error'], $_SESSION['old']); #bersihkan 3 session ini
-    ?>
-
-    <section id="contact">
-      <h2>Kontak Kami</h2>
-
-      <?php if (!empty($flash_sukses)): ?>
-        <div style="padding:10px; margin-bottom:10px; background:#d4edda; color:#155724; border-radius:6px;">
-          <?= $flash_sukses; ?>
+            <button
+                class="nav-toggle"
+                id="navToggle"
+                type="button"
+                aria-label="Buka navigasi"
+                aria-controls="navMenu"
+                aria-expanded="false">
+                &#9776;
+            </button>
         </div>
-      <?php endif; ?>
 
-      <?php if (!empty($flash_error)): ?>
-        <div style="padding:10px; margin-bottom:10px; background:#f8d7da; color:#721c24; border-radius:6px;">
-          <?= $flash_error; ?>
-        </div>
-      <?php endif; ?>
+        <nav>
+            <ul id="navMenu">
+                <li><a href="#home">Beranda</a></li>
+                <li><a href="#about">Tentang</a></li>
+                <li><a href="#contact">Kontak</a></li>
+            </ul>
+        </nav>
+    </header>
 
-      <form action="proses.php" method="POST">
+    <main>
 
-        <label for="txtNama"><span>Nama:</span>
-          <input type="text" id="txtNama" name="txtNama" placeholder="Masukkan nama"
-            required autocomplete="name"
-            value="<?= isset($old['nama']) ? htmlspecialchars($old['nama']) : '' ?>">
-        </label>
+        <!-- Bagian Beranda -->
+        <section id="home">
+            <h2>Selamat Datang</h2>
 
-        <label for="txtEmail"><span>Email:</span>
-          <input type="email" id="txtEmail" name="txtEmail" placeholder="Masukkan email"
-            required autocomplete="email"
-            value="<?= isset($old['email']) ? htmlspecialchars($old['email']) : '' ?>">
-        </label>
+            <p>
+                Halo, saya <?= tebal($namaMahasiswa); ?>.
+                Saya sedang mempelajari matakuliah
+                <strong><?= bersihkan(NAMA_MATA_KULIAH); ?></strong>
+                pada tahun akademik
+                <?= bersihkan($tahunAkademik); ?>.
+            </p>
 
-        <label for="txtPesan"><span>Pesan Anda:</span>
-          <textarea id="txtPesan" name="txtPesan" rows="4" placeholder="Tulis pesan anda..."
-            required><?= isset($old['pesan']) ? htmlspecialchars($old['pesan']) : '' ?></textarea>
-          <small id="charCount">0/200 karakter</small>
-        </label>
+            <img
+                src="img/foto-profil.jpg"
+                alt="Foto profil Nama Mahasiswa" />
+        </section>
 
-        <button type="submit">Kirim</button>
-        <button type="reset">Batal</button>
-      </form>
+        <!-- Bagian Tentang Saya -->
+        <section id="about">
+            <h2>Tentang Saya</h2>
 
-      <br>
-      <hr>
-      <h2>Yang menghubungi kami</h2>
-      <?php include 'read_inc.php'; ?>
-    </section>
-  </main>
+            <article>
+                <h3>Profil Singkat</h3>
 
-  <footer>
-    <p>&copy; 2025 Yohanes Setiawan Japriadi [0344300002]</p>
-  </footer>
+                <p>
+                    Program Studi:
+                    <?= bersihkan($namaProdi . " (" . $programStudi . ")"); ?>
+                </p>
 
-  <script src="script.js"></script>
+                <p>
+                    Fokus program studi:
+                    <?= bersihkan($fokusProgramStudi); ?>
+                </p>
+
+                <p>
+                    Status mahasiswa:
+                    <?= $statusAktif ? "Aktif" : "Tidak aktif"; ?>
+                </p>
+
+                <p>
+                    Semester:
+                    <?= bersihkan($semester . " (" . $keteranganSemester . ")"); ?>
+                </p>
+
+                <p>
+                    Sisa semester hingga batas:
+                    <?= bersihkan($sisaSemester); ?>
+                </p>
+
+                <p>
+                    Pemeriksaan rentang semester:
+                    <?= bersihkan($statusSemester); ?>
+                </p>
+
+                <p>
+                    IPK:
+                    <?= number_format($ipk, 2, ',', '.'); ?>
+                </p>
+
+                <p>
+                    Catatan tambahan:
+                    <?= $catatanTambahan === null
+                        ? "Belum ada"
+                        : bersihkan($catatanTambahan); ?>
+                </p>
+
+                <!-- Target Belajar menggunakan Perulangan for -->
+                <h3>Target Belajar (Perulangan for)</h3>
+
+                <ol>
+                    <?php
+                    // Perulangan for tanpa larik; materi larik dibahas pada P9.
+                    for ($i = 1; $i <= 5; $i++) {
+                        echo "<li>Target belajar ke-" . $i . ": ";
+
+                        switch ($i) {
+                            case 1:
+                                echo "Memahami sintaks dasar PHP.";
+                                break;
+
+                            case 2:
+                                echo "Menggunakan variabel dan konstanta.";
+                                break;
+
+                            case 3:
+                                echo "Menerapkan operator dan percabangan.";
+                                break;
+
+                            case 4:
+                                echo "Menggunakan perulangan for dan while.";
+                                break;
+
+                            default:
+                                echo "Belum dipetakan";
+                                break;
+                        }
+
+                        echo "</li>";
+                    }
+                    ?>
+                </ol>
+
+                <!-- P9: Contoh penggunaan array terindeks -->
+                <h3>Teknologi Web yang Dipelajari</h3>
+
+                <p>
+                    Teknologi pertama yang dipelajari:
+                    <?= bersihkan($teknologiWeb[0]); ?>
+                </p>
+
+                <p>Daftar teknologi yang dipelajari:</p>
+
+                <ul>
+                    <?php foreach ($teknologiWeb as $teknologi): ?>
+                        <li><?= bersihkan($teknologi); ?></li>
+                    <?php endforeach; ?>
+                </ul>
+
+                <!-- Perulangan while -->
+                <h3>Semester (Perulangan while):</h3>
+
+                <ol>
+                    <?php
+                    $nomorSemester = 1;
+
+                    while ($nomorSemester <= 3) {
+                        echo "<li>Semester " . $nomorSemester . "</li>";
+                        $nomorSemester++;
+                    }
+                    ?>
+                </ol>
+
+            </article>
+        </section>
+
+        <!-- Bagian Kontak -->
+        <section id="contact">
+            <h2>Kontak</h2>
+
+            <p>
+                Kunjungi
+                <a
+                    target="_blank"
+                    href="https://github.com/<?= bersihkan(PROFIL_GITHUB); ?>">
+                    profil GitHub saya
+                </a>.
+            </p>
+
+            <!-- Formulir Kontak -->
+            <form
+                id="contactForm"
+                class="js-contact-form"
+                data-validation="contact"
+                action="index.php"
+                method="post"
+                novalidate>
+
+                <div class="form-group">
+                    <label for="nama">Nama Lengkap</label><br />
+
+                    <input
+                        class="input-form"
+                        type="text"
+                        id="nama"
+                        name="nama"
+                        placeholder="Masukkan nama lengkap"
+                        minlength="3"
+                        maxlength="50"
+                        required />
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label><br />
+
+                    <input
+                        class="input-form"
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="nama@email.com"
+                        required />
+                </div>
+
+                <div class="form-group">
+                    <label for="semester">Semester</label><br />
+
+                    <input
+                        class="input-form"
+                        type="number"
+                        id="semester"
+                        name="semester"
+                        min="1"
+                        max="14"
+                        required />
+                </div>
+
+                <div class="form-group">
+                    <label for="tanggal">Tanggal Kunjungan</label><br />
+
+                    <input
+                        class="input-form"
+                        type="date"
+                        id="tanggal"
+                        name="tanggal"
+                        required />
+                </div>
+
+                <div class="form-group">
+                    <p>Jenis Pesan</p>
+
+                    <input
+                        type="radio"
+                        id="pertanyaan"
+                        name="jenis_pesan"
+                        value="pertanyaan"
+                        required />
+
+                    <label for="pertanyaan">Pertanyaan</label>
+
+                    <input
+                        type="radio"
+                        id="saran"
+                        name="jenis_pesan"
+                        value="saran" />
+
+                    <label for="saran">Saran</label>
+                </div>
+
+                <div class="form-group">
+                    <p>Topik yang Diminati</p>
+
+                    <input
+                        type="checkbox"
+                        id="minat-html"
+                        name="minat[]"
+                        value="HTML" />
+
+                    <label for="minat-html">HTML</label>
+
+                    <input
+                        type="checkbox"
+                        id="minat-css"
+                        name="minat[]"
+                        value="CSS" />
+
+                    <label for="minat-css">CSS</label>
+                </div>
+
+                <div class="form-group">
+                    <label for="prodi">Program Studi</label><br />
+
+                    <select
+                        class="input-form"
+                        id="prodi"
+                        name="prodi"
+                        required>
+
+                        <option value="">-- Pilih Program Studi --</option>
+                        <option value="SI">Sistem Informasi</option>
+                        <option value="TI">Teknik Informatika</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pesan">Pesan</label><br />
+
+                    <textarea
+                        class="input-form"
+                        id="pesan"
+                        name="pesan"
+                        maxlength="300"
+                        placeholder="Tulis pesan Anda"
+                        required></textarea>
+                </div>
+
+                <button type="submit">Kirim</button>
+                <button type="reset">Batal</button>
+
+                <p
+                    class="form-feedback"
+                    data-form-feedback
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+            <!-- Hasil Kontak dari Basis Data -->
+            <article
+                id="hasilKontak"
+                class="submission-result"
+                aria-live="polite">
+
+                <h3>Data Kontak dari Basis Data</h3>
+
+                <?php if (count($dataKontak) > 0): ?>
+
+                    <!-- Perulangan foreach untuk menampilkan data kontak. -->
+                    <?php foreach ($dataKontak as $data): ?>
+
+                        <section>
+                            <!-- Data kontak ditampilkan di sini. -->
+
+                            <p>
+                                <strong>ID:</strong>
+                                <?= bersihkan($data["id"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Nama:</strong>
+                                <?= bersihkan($data["nama"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>
+                                <?= bersihkan($data["email"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Semester:</strong>
+                                <?= bersihkan($data["semester"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Tanggal Kunjungan:</strong>
+                                <?= bersihkan($data["tanggal"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Jenis Pesan:</strong>
+                                <?= bersihkan($data["jenis_pesan"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Topik yang Diminati:</strong>
+                                <?= bersihkan($data["minat"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Program Studi:</strong>
+                                <?= bersihkan($data["prodi"]); ?>
+                            </p>
+
+                            <p>
+                                <strong>Pesan:</strong>
+                                <?= nl2br(bersihkan($data["pesan"])); ?>
+                            </p>
+
+                        </section>
+
+                    <?php endforeach; ?>
+
+                <?php else: ?>
+
+                    <p>Belum ada data kontak yang tersimpan.</p>
+
+                <?php endif; ?>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            &copy; <?= date("Y"); ?>
+            <?= bersihkan($namaMahasiswa); ?>
+            [<?= bersihkan($nim); ?>]
+        </p>
+    </footer>
+
+    <script src="script.js"></script>
+
 </body>
 
 </html>
