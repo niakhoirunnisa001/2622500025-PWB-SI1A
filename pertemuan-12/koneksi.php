@@ -1,11 +1,19 @@
 <?php
+// Konfigurasi koneksi ke basis data MySQL.
 $host = "localhost";
 $user = "root";
-$pass = "";
-$db   = "db_pwd2025";
+$password = "";
+$database = "db_pwd_nim";
 
-$conn = mysqli_connect($host, $user, $pass, $db);
+// Membuat koneksi PHP dengan MySQL menggunakan MySQLi.
+mysqli_report(MYSQLI_REPORT_OFF);
 
-if (!$conn) {
-  die("Koneksi gagal: " . mysqli_connect_error());
+$koneksi = mysqli_connect($host, $user, $password, $database);
+
+// Memeriksa keberhasilan koneksi.
+if (!$koneksi) {
+    die("Koneksi ke basis data gagal.");
 }
+
+// Mengatur charset koneksi ke UTF-8.
+mysqli_set_charset($koneksi, "utf8mb4");

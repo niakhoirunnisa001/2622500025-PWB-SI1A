@@ -1,34 +1,10 @@
 <?php
-function redirect_ke($url)
+function bersihkan($teks)
 {
-  header("Location: " . $url);
-  exit();
+    return htmlspecialchars($teks ?? "", ENT_QUOTES, "UTF-8");
 }
 
-function bersihkan($str)
+function tebal($teks)
 {
-  return htmlspecialchars(trim($str));
-}
-
-function tidakKosong($str)
-{
-  return strlen(trim($str)) > 0;
-}
-
-function formatTanggal($tgl)
-{
-  return date("d M Y H:i:s", strtotime($tgl));
-}
-
-function tampilkanBiodata($conf, $arr)
-{
-  $html = "";
-  foreach ($conf as $k => $v) {
-    $label = $v["label"];
-    $nilai = bersihkan($arr[$k] ?? '');
-    $suffix = $v["suffix"];
-
-    $html .= "<p><strong>{$label}</strong> {$nilai}{$suffix}</p>";
-  }
-  return $html;
+    return "<strong>" . bersihkan($teks) . "</strong>";
 }
