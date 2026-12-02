@@ -27,27 +27,24 @@ contactForms.forEach((contactForm) => {
         // Mencegah pengiriman otomatis sebelum seluruh validasi selesai.
         event.preventDefault();
 
-        const namaInput = ambilInput("nia khoirunnisa (nuria)");
-        const emailInput = ambilInput("nia01808@gmail.com");
-        const semesterInput = ambilInput("semester 1");
-        const tanggalInput = ambilInput("1 desember 2026");
-        const prodiInput = ambilInput("sistem informasi");
-        const pesanInput = ambilInput("berusaha untuk mengembangkan diri");
-
+        const namaInput = ambilInput("nama");
+        const emailInput = ambilInput("email");
+        const semesterInput = ambilInput("semester");
+        const tanggalInput = ambilInput("tanggal");
+        const prodiInput = ambilInput("prodi");
+        const pesanInput = ambilInput("pesan");
         const jenisPesan = contactForm.querySelector(
-            'input[name="jenis_pesan"]:checked'
+            'input[name="jenis_pesan"]:checked',
         );
-
         const topikDipilih = contactForm.querySelectorAll(
-            'input[name="minat[]"]:checked'
+            'input[name="minat[]"]:checked',
         );
-
-        const nama = namaInput.value.trim(); nia khoirunnisa (nuria)
-        const email = emailInput.value.trim(); nia01808@gmail.com
-        const semester = Number(semesterInput.value); 1
-        const tanggal = tanggalInput.value; 1 desember 2026
-        const prodi = prodiInput.value; sistem informasi
-        const pesan = pesanInput.value.trim(); berusaha untuk mengembangkan diri
+        const nama = namaInput.value.trim();
+        const email = emailInput.value.trim();
+        const semester = Number(semesterInput.value);
+        const tanggal = tanggalInput.value;
+        const prodi = prodiInput.value;
+        const pesan = pesanInput.value.trim();
 
         const tampilkanKesalahan = (pesanKesalahan) => {
             if (formFeedback) {
@@ -65,7 +62,7 @@ contactForms.forEach((contactForm) => {
             tampilkanKesalahan(
                 "Nama lengkap harus diisi 3 sampai 50 karakter."
             );
-            return; nia Khoirunnisa (nuria)
+            return; // nia Khoirunnisa (nuria)
         }
 
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
