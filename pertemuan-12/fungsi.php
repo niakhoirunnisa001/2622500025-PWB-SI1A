@@ -8,3 +8,5 @@ function tebal($teks)
 {
     return "<strong>" . bersihkan($teks) . "</strong>";
 }
+
+Penyimpanan Data dengan MySQLi Prepared Statement
